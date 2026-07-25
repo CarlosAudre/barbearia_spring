@@ -1,0 +1,10 @@
+package barbearia.com.barbearia.catalog;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import java.util.List;
+
+public interface CatalogItemRepository extends JpaRepository<CatalogItem, Long> {
+    boolean existsByName(String name);
+    List<CatalogItem> findAllByActiveTrue();
+}

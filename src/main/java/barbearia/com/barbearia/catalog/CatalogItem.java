@@ -1,0 +1,42 @@
+package barbearia.com.barbearia.catalog;
+
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
+
+import java.math.BigDecimal;
+
+@Entity
+@Getter
+@Setter
+@AllArgsConstructor
+@NoArgsConstructor
+@Table(name = "catalog_item")
+public class CatalogItem {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(nullable = false)
+    private BigDecimal value;
+
+    @Column(nullable = false)
+    private int duration;
+
+    @Column(nullable = false, unique = true)
+    private String name;
+
+    private String description;
+
+    private Boolean active;
+
+    public CatalogItem(BigDecimal value, int duration, String name, String description, Boolean active) {
+        this.value = value;
+        this.duration = duration;
+        this.name = name;
+        this.description = description;
+        this.active = active;
+    }
+}
