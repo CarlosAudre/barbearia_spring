@@ -1,5 +1,6 @@
 package barbearia.com.barbearia.catalog;
 
+import barbearia.com.barbearia.user.User;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -31,6 +32,10 @@ public class CatalogItem {
     private String description;
 
     private Boolean active;
+
+    @ManyToOne
+    @JoinColumn(name = "user_id")
+    private User user;
 
     public CatalogItem(BigDecimal value, int duration, String name, String description, Boolean active) {
         this.value = value;

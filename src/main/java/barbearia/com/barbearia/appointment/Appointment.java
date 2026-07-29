@@ -1,5 +1,6 @@
 package barbearia.com.barbearia.appointment;
 
+import barbearia.com.barbearia.worktime.CustomizedWorkTime;
 import barbearia.com.barbearia.user.User;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -8,8 +9,6 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.LocalTime;
 
 @Entity
 @Getter
@@ -37,14 +36,10 @@ public class Appointment {
     @Column(nullable = false)
     private BigDecimal totalValue;
 
-    private LocalTime startTime;
-
-    private LocalTime endTime;
-
-    private LocalDate date;
+   @ManyToOne
+   @JoinColumn(name = "daily_work_time_id")
+   private CustomizedWorkTime customWorkTime;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = true)
     private User user;
-
-
 }
