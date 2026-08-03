@@ -65,7 +65,7 @@ public class WeeklyScheduleService {
     }
 
     public WeeklyScheduleResponseDTO getWeeklySchedule(User user){
-        List<WorkDays> workDays = workDayRepository.findAllByUser(user);
+        List<WorkDays> workDays = workDayRepository.findAllByUserOrderByWeekDayAsc( user);
         return new WeeklyScheduleResponseDTO(
                 workDays.stream().map(wk -> new WorkDayDTO(
                         wk.getWeekDay(),

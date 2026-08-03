@@ -8,7 +8,7 @@ import java.util.Optional;
 
 public interface WorkDayRepository extends JpaRepository<WorkDays, Long> {
     List<WorkDays> findAllByUser(User user);
-
+    List<WorkDays> findAllByUserOrderByWeekDayAsc(User user);
     Optional<WorkDays> findByUserAndWeekDay(User user, WeekDay weekDay);
 
 
