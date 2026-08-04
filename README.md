@@ -37,7 +37,7 @@ Backend da aplicação Kingsman Barber, responsável pelo gerenciamento de usuá
 
 ## Configure o ambiente
 
-* Utilize o **JDK 17**.
+* Utilize o **JDK 26**.
 * Instale o **PostgreSQL**.
 * Crie um banco de dados chamado **barbearia**.
 
