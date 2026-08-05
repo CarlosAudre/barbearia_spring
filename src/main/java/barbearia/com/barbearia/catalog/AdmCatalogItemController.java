@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 @RestController
 @RequestMapping("/adm/services")
-public class CatalogItemController {
+public class AdmCatalogItemController {
     @Autowired
     CatalogItemService catalogService;
 
