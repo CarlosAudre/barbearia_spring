@@ -9,6 +9,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @RestController
 @RequestMapping("/customized-schedule")
@@ -37,5 +38,16 @@ public class CustomizedScheduleController {
         }
 
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/{year}/{month}")
+    public ResponseEntity<List<CustomizedDayResponseDTO>> getCustomizedDays(
+            @PathVariable("year") int year,
+            @PathVariable("month") int month,
+            @AuthenticationPrincipal User user
+    ){
+        return ResponseEntity.ok(
+                customizedScheduleService.getCustomizedDays(year, month, user)
+        );
     }
 }

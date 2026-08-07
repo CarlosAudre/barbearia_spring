@@ -9,6 +9,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalTime;
 
 @Entity
 @Getter
@@ -36,9 +38,14 @@ public class Appointment {
     @Column(nullable = false)
     private BigDecimal totalValue;
 
-   @ManyToOne
-   @JoinColumn(name = "daily_work_time_id")
-   private CustomizedWorkTime customWorkTime;
+    @Column(nullable = false)
+    private LocalDate date;
+
+    @Column(nullable = false)
+    private LocalTime startTime;
+
+    @Column(nullable = false)
+    private LocalTime endTime;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = true)
     private User user;

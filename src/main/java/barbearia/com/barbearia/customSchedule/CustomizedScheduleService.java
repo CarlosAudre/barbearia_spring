@@ -64,4 +64,20 @@ public class CustomizedScheduleService {
                         )).toList()
         );
     }
+
+    public List<CustomizedDayResponseDTO> getCustomizedDays(int year, int month, User user){
+        LocalDate start = LocalDate.of(year, month, 1);
+        LocalDate end = LocalDate.of(year, month, start.lengthOfMonth());
+
+        return customizedDayRepository.findByUserAndDateBetween(user, start, end).stream()
+                .map(day -> new CustomizedDayResponseDTO(
+                        day.getDate(),
+                        day.getActive(),
+                        day.getWorkTimes().stream()
+                                .map(wt -> new WorkTimeDTO(
+                                        wt.getStartTime(),
+                                        wt.getEndTime()
+                                )).toList()
+                )).toList();
+    }
 }
