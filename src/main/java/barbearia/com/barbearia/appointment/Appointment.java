@@ -49,4 +49,15 @@ public class Appointment {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = true)
     private User user;
+
+    public Appointment(String clientName, String clientEmail, String clientPhone, Status status, BigDecimal totalValue, LocalDate date, LocalTime startTime, LocalTime endTime) {
+        this.clientName = clientName;
+        this.clientEmail = clientEmail;
+        this.clientPhone = clientPhone;
+        this.status = status;
+        this.totalValue = totalValue;
+        this.date = date;
+        this.startTime = startTime;
+        this.endTime = endTime;
+    }
 }

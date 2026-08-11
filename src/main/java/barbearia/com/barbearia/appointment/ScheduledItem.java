@@ -26,9 +26,16 @@ public class ScheduledItem {
 
     @ManyToOne
     @JoinColumn(name = "service_fk", nullable = false)
-    private CatalogItem catalog;
+    private CatalogItem catalogItem;
 
     @ManyToOne
     @JoinColumn(name = "appointment_fk", nullable = false)
     private Appointment appointment;
+
+    public ScheduledItem(String serviceName, BigDecimal serviceValue, CatalogItem catalogItem, Appointment appointment) {
+        this.serviceName = serviceName;
+        this.serviceValue = serviceValue;
+        this.catalogItem = catalogItem;
+        this.appointment = appointment;
+    }
 }

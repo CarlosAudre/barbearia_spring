@@ -1,11 +1,15 @@
 package barbearia.com.barbearia.appointment;
 
+import barbearia.com.barbearia.catalog.CatalogItem;
+import barbearia.com.barbearia.catalog.CatalogItemRepository;
 import barbearia.com.barbearia.workdays.WeekDay;
 import barbearia.com.barbearia.worktime.WorkTime;
 import barbearia.com.barbearia.worktime.WorkTimeRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
@@ -17,24 +21,78 @@ public class AppointmentService {
     AppointmentRepository appointmentRepository;
     @Autowired
     WorkTimeRepository workTimeRepository;
+    @Autowired
+    ScheduleItemRepository scheduleItemRepository;
+    @Autowired
+    CatalogItemRepository catalogItemRepository;
 
-    public List<AvailableSlotTimeDTO> getAvailableSlots(LocalDate date){
+    @Transactional
+    public AppointmentDTO createAppointment(LocalDate date, AppointmentDTO dto) {
+
+        List<CatalogItem> catalogItems =
+                catalogItemRepository.findAllById(dto.scheduledItems());
+
+        BigDecimal totalValue = catalogItems.stream()
+                .map(CatalogItem::getValue)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+
+        int appointmentTime = catalogItems.stream()
+                .mapToInt(CatalogItem::getDuration)
+                .sum();
+
+        Appointment appointment = new Appointment(
+                dto.clientName(),
+                dto.clientEmail(),
+                dto.clientPhone(),
+                Status.SCHEDULED,
+                totalValue,
+                date,
+                dto.startTime(),
+                dto.startTime().plusMinutes(appointmentTime)
+        );
+
+        appointmentRepository.save(appointment);
+
+        for (CatalogItem catalogItem : catalogItems) {
+
+            ScheduledItem scheduledItem = new ScheduledItem(
+                    catalogItem.getName(),
+                    catalogItem.getValue(),
+                    catalogItem,
+                    appointment
+            );
+
+            scheduleItemRepository.save(scheduledItem);
+        }
+
+        return dto;
+    }
+
+    public List<AvailableSlotTimeDTO> getAvailableSlots(LocalDate date, int duration) {
+
         WeekDay weekDay = WeekDay.valueOf(date.getDayOfWeek().name());
+
         List<WorkTime> workTimes = workTimeRepository.findAllByWeekDay(weekDay);
+
         List<SlotTimeDTO> slotTimeDTOS = generateSlots(workTimes);
 
         List<Appointment> appointments = appointmentRepository.findByDate(date);
 
         return slotTimeDTOS.stream()
                 .filter(st -> appointments.stream()
-                        .noneMatch(app -> st.StartTime().equals(app.getStartTime())
-                        )).toList().stream()
+                        .noneMatch(app -> {
+                            LocalTime newStart = st.StartTime();
+                            LocalTime newEnd = newStart.plusMinutes(duration);
+
+                            return newStart.isBefore(app.getEndTime())
+                                    && newEnd.isAfter(app.getStartTime());
+                        }))
                 .map(slotTimeDTO -> new AvailableSlotTimeDTO(
                         slotTimeDTO.StartTime(),
                         slotTimeDTO.EndTime(),
                         getPeriod(slotTimeDTO.StartTime())
-                )).toList();
-
+                ))
+                .toList();
     }
 
     private String getPeriod(LocalTime time) {
