@@ -11,6 +11,7 @@ import lombok.Setter;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.List;
 
 @Entity
 @Getter
@@ -49,6 +50,9 @@ public class Appointment {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = true)
     private User user;
+
+    @OneToMany(mappedBy = "appointment")
+    private List<ScheduledItem> scheduledItems;
 
     public Appointment(String clientName, String clientEmail, String clientPhone, Status status, BigDecimal totalValue, LocalDate date, LocalTime startTime, LocalTime endTime) {
         this.clientName = clientName;

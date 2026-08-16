@@ -2,6 +2,8 @@ package barbearia.com.barbearia.appointment;
 
 import barbearia.com.barbearia.catalog.CatalogItem;
 import barbearia.com.barbearia.catalog.CatalogItemRepository;
+import barbearia.com.barbearia.exceptions.AppointmentNotFoundException;
+import barbearia.com.barbearia.exceptions.InvalidAppointmentStatusException;
 import barbearia.com.barbearia.workdays.WeekDay;
 import barbearia.com.barbearia.worktime.WorkTime;
 import barbearia.com.barbearia.worktime.WorkTimeRepository;
@@ -10,10 +12,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class AppointmentService {
@@ -125,5 +129,56 @@ public class AppointmentService {
             }
         }
         return slotTimeDTOS;
+    }
+
+    public List<GetAppointmentDTO> getAllAppointmentsOfDay(LocalDate date) {
+        List<Appointment> appointments = appointmentRepository.findAllByDate(date);
+        WeekDay weekDay = WeekDay.valueOf(date.getDayOfWeek().name());
+
+        return appointments.stream().map(appointment ->
+                new GetAppointmentDTO(
+                        appointment.getId(),
+                        appointment.getClientName(),
+                        appointment.getClientPhone(),
+                        appointment.getClientEmail(),
+                        appointment.getDate(),
+                        appointment.getStartTime(),
+                        appointment.getTotalValue(),
+                        weekDay,
+                        appointment.getStatus(),
+                        appointment.getScheduledItems().stream().map(ScheduledItem::getCatalogItem)
+                                        .mapToInt(CatalogItem::getDuration).sum(),
+                        appointment.getScheduledItems().stream().map(scheduledItem ->
+                                new ScheduleItemDTO(
+                                        scheduledItem.getId(),
+                                        scheduledItem.getServiceName(),
+                                        scheduledItem.getCatalogItem().getDuration(),
+                                        scheduledItem.getServiceValue()
+                                )).toList()
+                )).toList();
+    }
+
+    public void completeAppointment(Long id) {
+        Appointment appointment = appointmentRepository.findById(id)
+                .orElseThrow(AppointmentNotFoundException::new);
+
+        if (appointment.getStatus() != Status.SCHEDULED) {
+            throw new InvalidAppointmentStatusException();
+        }
+
+        appointment.setStatus(Status.COMPLETED);
+        appointmentRepository.save(appointment);
+    }
+
+    public void cancelAppointment(Long id) {
+        Appointment appointment = appointmentRepository.findById(id)
+                .orElseThrow(AppointmentNotFoundException::new);
+
+        if (appointment.getStatus() != Status.SCHEDULED) {
+            throw new InvalidAppointmentStatusException();
+        }
+
+        appointment.setStatus(Status.CANCELED);
+        appointmentRepository.save(appointment);
     }
 }

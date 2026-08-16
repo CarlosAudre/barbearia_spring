@@ -25,14 +25,12 @@ public class WeeklyScheduleService {
 
 
     @Transactional
-    public void configureWeeklySchedule(WeeklyScheduleRequestDTO dto, User user){
-
+    public void configureWeeklySchedule(WeeklyScheduleRequestDTO dto, User user){   
         List<WorkDays> existingDays = workDayRepository.findAllByUser(user);
 
         if (!existingDays.isEmpty()) {
             workTimeRepository.deleteByWorkDays(existingDays);
         }
-
 
         dto.workDays().forEach(dayDTO -> {
 

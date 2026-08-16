@@ -2,11 +2,11 @@ package barbearia.com.barbearia.security;
 
 import org.springframework.http.HttpStatus;
 
-public class RestErrorMensage{
+public class RestErrorMessage {
     private HttpStatus status;
     private String message;
 
-    public RestErrorMensage(HttpStatus status, String message) {
+    public RestErrorMessage(HttpStatus status, String message) {
         this.status = status;
         this.message = message;
     }
