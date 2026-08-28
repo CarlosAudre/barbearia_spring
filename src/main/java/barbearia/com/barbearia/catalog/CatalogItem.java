@@ -1,5 +1,6 @@
 package barbearia.com.barbearia.catalog;
 
+import barbearia.com.barbearia.appointment.ScheduledItem;
 import barbearia.com.barbearia.user.User;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
@@ -8,6 +9,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Entity
 @Getter
@@ -32,6 +34,9 @@ public class CatalogItem {
     private String description;
 
     private Boolean active;
+
+    @OneToMany(mappedBy = "catalogItem")
+    private List<ScheduledItem> scheduledItems;
 
     @ManyToOne
     @JoinColumn(name = "user_id")

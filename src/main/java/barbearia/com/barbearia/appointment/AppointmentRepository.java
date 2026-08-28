@@ -1,5 +1,8 @@
 package barbearia.com.barbearia.appointment;
+import barbearia.com.barbearia.dashboard.AppointmentStatusCountDTO;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
@@ -11,7 +14,31 @@ import java.util.Optional;
 public interface AppointmentRepository extends JpaRepository<Appointment, Long> {
     List<Appointment> findByDate(LocalDate date);
 
-    Optional<Appointment> findByDateAndStartTime(LocalDate date, LocalTime startTime);
-
     List<Appointment> findAllByDate(LocalDate date);
+
+    @Query("""
+    SELECT COUNT(a) FROM Appointment a
+    WHERE a.date >= :startDate
+    AND a.date < :endDate
+""")
+    Long countByMonth(
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate
+    );
+
+    @Query("""
+    SELECT new barbearia.com.barbearia.dashboard.AppointmentStatusCountDTO(
+        a.status,
+        COUNT(a)
+    )
+    FROM Appointment a
+    WHERE a.date >= :startDate
+    AND a.date < :endDate
+    GROUP BY a.status
+""")
+    List<AppointmentStatusCountDTO> countAppointmentsByStatus(
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate
+    );
 }
+
